@@ -22,7 +22,14 @@ export default function ReviewScreen({ recipe, onChange, onStartCooking, onBack 
                 ? { ...ing, quantity: filled ? value : "not specified", source: (filled ? "user" : "none") as Source }
                 : ing
         );
-        onChange({ ...recipe, ingredients });
+        const name = recipe.ingredients[index].name;
+        const steps = recipe.steps.map((step) => ({
+            ...step,
+            ingredients: step.ingredients.map((ing) =>
+                ing.name === name ? { ...ing, amount: "not specified" } : ing
+            ),
+        }));
+        onChange({ ...recipe, ingredients, steps });
     }
 
     function updateStep(index: number, instruction: string) {
