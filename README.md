@@ -13,7 +13,7 @@ Stovetalk lets you cook along with a recipe video without touching your screen. 
   </tr>
   <tr>
     <td align="center">Cooking Mode: one step at a time, with voice</td>
-    <td align="center">Review: every amount shows its source</td>
+    <td align="center">Review: see where each amount came from</td>
   </tr>
 </table>
 
@@ -42,12 +42,12 @@ I built Stovetalk to make cooking from short recipe videos easier. They're a gre
 
 ## Design decisions
 
-- **The AI shouldn't make things up.** Missing quantities stay missing, every amount is tagged with its source, and you review the recipe before cooking. Simple rules, like "a missing amount has no source," are enforced in code rather than left to the model.
-- **The agent only answers from the recipe.** It moves through steps and looks up ingredients by calling functions in the app, so the screen and the voice always agree. If an amount wasn't given, it says so instead of estimating.
-- **Steps are written to be heard.** Each step has one main action and is short enough to say in a few seconds. Ingredients split across steps (say, two garlic cloves used one at a time) show the right amount for each step.
-- **Amounts are read with every step.** The app attaches each step's amounts before the agent reads it, so you hear what you need without looking at the screen, and the voice always matches the recipe you reviewed.
+- **The AI shouldn't make things up.** Missing quantities stay missing, each amount is labeled with the source the model reports, and you review the recipe before cooking. Simple rules, like "a missing amount has no source," are enforced in code rather than left to the model.
+- **The agent only answers from the recipe.** It moves through steps and looks up ingredients by calling functions in the app, so the screen and the voice work from the same recipe and step. If an amount wasn't given, it says so instead of estimating.
+- **Steps are written to be heard.** Each step has one main action and is short enough to say in a few seconds. Ingredients split across steps (say, two garlic cloves used one at a time) show each step's amount when it's known, or the shared amount marked "in total".
+- **Amounts are read with every step.** The app attaches each step's amounts before the agent reads it, so you hear what you need without looking at the screen, and amounts you change in review are the ones you hear.
 - **Progress reflects what's actually happening.** Transcription and extraction are separate requests, so the loading screen switches stages only when each one really finishes.
-- **Protected without accounts.** Every backend route requires a passcode, and the voice agent is private: the browser can only start a session with a short-lived token the backend issues after the passcode check. API keys and the agent ID never reach the browser.
+- **Protected without accounts.** Every route that handles a video, recipe, or voice session requires a passcode, and the voice agent is private: the browser can only start a session with a short-lived token the backend issues after the passcode check. API keys and the agent ID never reach the browser.
 - **Kept small on purpose.** No accounts, database, or link scraping. The app only ever needs one recipe at a time, and uploading a file works with any platform.
 
 ## What I learned
@@ -55,7 +55,7 @@ I built Stovetalk to make cooking from short recipe videos easier. They're a gre
 - Most short cooking videos don't say measurements out loud, which is why the caption box exists.
 - Some creators list only the ingredients in the caption and hold back the full method, so the app can only be as complete as the video. It marks gaps instead of filling them in.
 - Lighter models were noticeably less reliable at following the extraction rules, so they're only used as a last resort.
-- Free-tier models are often overloaded, so extraction automatically falls back to other models when one is busy.
+- Free-tier models are often overloaded, so extraction automatically falls back to other models when one is busy, out of quota, or returns an unusable recipe.
 - The same input can produce slightly different recipes from run to run. A temperature of 0 helps, and the review step catches the rest.
 
 ## Deployment
@@ -67,7 +67,7 @@ The frontend is hosted on Vercel and the backend on Render's free tier. The free
 
 ## Running it locally
 
-You'll need Python 3.10+, Node 18+, an [ElevenLabs](https://elevenlabs.io) account, and a [Google AI Studio](https://aistudio.google.com) API key.
+You'll need Python 3.10+, Node 22+, an [ElevenLabs](https://elevenlabs.io) account, and a [Google AI Studio](https://aistudio.google.com) API key.
 
 ### 1. Backend
 
