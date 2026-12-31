@@ -57,7 +57,7 @@ function ingredientLines(recipe: Recipe, stepIndex: number): string[] {
             step.ingredients.some((other) => other.name === ing.name)
         ).length;
         return stepsUsingIt > 1 ? `${total} ${ing.name} in total` : `${total} ${ing.name}`;
-            });
+        });
 }
 
 function joinList(items: string[]): string {
