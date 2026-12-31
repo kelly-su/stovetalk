@@ -97,8 +97,13 @@ def extract_recipe(transcript: str, description: str = "") -> Recipe:
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                 ),
             )
+            recipe = response.parsed
+            if recipe is None or not recipe.steps:
+                print(f"{model} returned no usable recipe, trying next...")
+                continue
+
             print(f"Used model: {model}")
-            return clean_recipe(response.parsed)
+            return clean_recipe(recipe)
         except errors.ServerError as e:
             if e.code != 429 and e.code < 500:
                 raise
