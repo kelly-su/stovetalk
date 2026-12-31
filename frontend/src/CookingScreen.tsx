@@ -17,8 +17,20 @@ function findIngredient(recipe: Recipe, stepIndex: number, query: string): strin
         return n.includes(q) || q.includes(n);
     };
 
-    const inRecipe = recipe.ingredients.find((ing) => matches(ing.name));
-    if (!inRecipe) return `${query} is not in this recipe.`;
+    let options = recipe.ingredients.filter((ing) => matches(ing.name));
+    if (options.length === 0) return `${query} is not in this recipe.`;
+
+    const exact = options.filter((ing) => ing.name.toLowerCase() === q);
+    const inThisStep = options.filter((ing) =>
+        recipe.steps[stepIndex].ingredients.some((used) => used.name === ing.name)
+    );
+    if (exact.length > 0) options = exact;
+    else if (inThisStep.length > 0) options = inThisStep;
+
+    if (options.length > 1) {
+        return `This recipe has ${joinList(options.map((ing) => ing.name))}. Ask which one they mean.`;
+    }
+    const inRecipe = options[0];
 
     const totalText =
         inRecipe.quantity === "not specified"
