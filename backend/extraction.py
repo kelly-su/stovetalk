@@ -104,7 +104,7 @@ def extract_recipe(transcript: str, description: str = "") -> Recipe:
 
             print(f"Used model: {model}")
             return clean_recipe(recipe)
-        except errors.ServerError as e:
+        except errors.APIError as e:
             if e.code != 429 and e.code < 500:
                 raise
             print(f"{model} unavailable ({e.code}), trying next...")
