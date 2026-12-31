@@ -25,7 +25,7 @@ function findIngredient(recipe: Recipe, stepIndex: number, query: string): strin
             ? "The recipe amount is not specified."
             : `The whole recipe uses ${inRecipe.quantity}.`;
 
-    const inStep = recipe.steps[stepIndex].ingredients.find((ing) => matches(ing.name));
+    const inStep = recipe.steps[stepIndex].ingredients.find((ing) => ing.name === inRecipe.name);
     const stepText = !inStep
         ? " It isn't used in the current step."
         : inStep.amount === "not specified"
