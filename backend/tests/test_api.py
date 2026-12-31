@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 import main
-from extraction import Ingredient, Recipe, Step, StepIngredient
+from extraction import Ingredient, ModelsUnavailableError, Recipe, Step, StepIngredient
 
 client = TestClient(main.app)
 PASSCODE = {"X-Passcode": "test-passcode"}
@@ -67,6 +67,16 @@ def test_recipe_passes_inputs_through_and_returns_recipe(monkeypatch):
     assert received["args"] == ("make toast", "2 slices bread")
 
 
+def test_all_models_failing_gives_a_readable_error(monkeypatch):
+    def fail(transcript, description):
+        raise ModelsUnavailableError
+
+    monkeypatch.setattr(main, "extract_recipe", fail)
+    res = client.post("/recipe", headers=PASSCODE, json={"transcript": "make toast"})
+    assert res.status_code == 503
+    assert "Try again" in res.json()["detail"]
+
+    
 # --- Voice session tokens ---
 
 class FakeResponse:

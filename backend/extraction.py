@@ -18,6 +18,8 @@ MODELS = [
     "gemini-3.5-flash-lite",
 ]
 
+class ModelsUnavailableError(Exception):
+    """Every model failed or returned nothing usable."""
 
 # --- The shape we want back ---
 class Ingredient(BaseModel):
@@ -109,7 +111,7 @@ def extract_recipe(transcript: str, description: str = "") -> Recipe:
                 raise
             print(f"{model} unavailable ({e.code}), trying next...")
 
-    raise RuntimeError("All models are unavailable right now. Try again later.")
+    raise ModelsUnavailableError("No model returned a usable recipe.")
 
 
 # --- Run directly to test with local files ---

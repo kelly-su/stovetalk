@@ -8,7 +8,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends, Hea
 from fastapi.middleware.cors import CORSMiddleware
 
 from transcription import transcribe
-from extraction import extract_recipe
+from extraction import ModelsUnavailableError, extract_recipe
 from pydantic import BaseModel
 
 load_dotenv()
@@ -49,7 +49,13 @@ def transcribe_video(video: UploadFile = File(...)):
 
 @app.post("/recipe")
 def build_recipe(req: RecipeRequest):
-    recipe = extract_recipe(req.transcript, req.description)
+    try:
+        recipe = extract_recipe(req.transcript, req.description)
+    except ModelsUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't build a recipe right now. Try again in a few minutes, or use a different video.",
+        )
     return {"recipe": recipe.model_dump()}
 
 @app.get("/check")
