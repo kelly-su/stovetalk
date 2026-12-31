@@ -39,8 +39,13 @@ function ingredientLines(recipe: Recipe, stepIndex: number): string[] {
     return recipe.steps[stepIndex].ingredients.map((ing) => {
         if (ing.amount !== "not specified") return `${ing.amount} ${ing.name}`;
         const total = recipe.ingredients.find((r) => r.name === ing.name)?.quantity;
-        return total && total !== "not specified" ? `${total} ${ing.name}` : ing.name;
-    });
+        if (!total || total === "not specified") return ing.name;
+
+        const stepsUsingIt = recipe.steps.filter((step) =>
+            step.ingredients.some((other) => other.name === ing.name)
+        ).length;
+        return stepsUsingIt > 1 ? `${total} ${ing.name} in total` : `${total} ${ing.name}`;
+            });
 }
 
 function joinList(items: string[]): string {
